@@ -2,6 +2,7 @@
  "name": "3DCraft",
  "icon": "🧊",
  "about": "3D titles and logos",
+ "details": "3D titles and logos: type a word, give it depth, bevels, materials and lighting, and export pictures or models. Built-in AI can cut out, pick and add depth to pictures.",
  "group": "Make and design",
  "order": 80,
  "entry": "index.html",
