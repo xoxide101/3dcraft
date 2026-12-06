@@ -173,3 +173,7 @@ Insert › Barcode to 3D (ribbon) and Insert › Barcode or QR code to 3D… ope
 - launcher.json: this app's card in the Craft Hub (the launcher at /craft/: an expanding pie of every app, read from each folder's launcher.json); launcher.png: its picture there
 - The Craft rail (the bar down the left) has the Craft Hub at the top, back to /craft/ from any page
 - See every app: https://github.com/xoxide101
+
+## 2026-12-06 — Model by code (Forma)
+- Insert › Model by code (ribbon and menu): the shared Forma engine (js/craft-forma.js, master in pluginscraft/include) builds a solid, watertight model from a few lines of Forma-Pipe; it comes in as a GLB with its own colours, and keeps its code in m.model.forma (for an "edit the code again" later).
+- The engine (craft-forma-engine.js + craft-forma-wasm.js, about 2 MB) loads only when the window is first opened.
