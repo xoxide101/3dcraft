@@ -119,6 +119,22 @@
       toast(`${r.name} is in the scene` + (r.solid ? ' (solid: ready to print)' : '') + '.');
     } });
   }
+  // a model made by code: change the code (it is rebuilt in place) or save it for printing / CAD straight from the code
+  function editFormaCode(m) {
+    if (!window.CraftForma) return;
+    CraftForma.open({ app: '3DCraft', title: 'Change the code: ' + (m.name || 'model'), code: m.model.forma, insertLabel: 'Use the new model', onInsert: (r) => {
+      m.model.data = E.b64(r.glb); m.model.forma = r.code; m.model.unit = r.unit; m.model.format = 'glb';
+      changed(m.id); showProps(); toast('The model is rebuilt from the new code' + (r.solid ? ' (solid).' : '.'));
+    } });
+  }
+  async function saveFormaAs(m, fmt) {
+    if (!window.CraftForma) return;
+    toast('Building ' + fmt.toUpperCase() + '…');
+    const r = await CraftForma.build(m.model.forma);
+    try { if (!r.ok) throw new Error(r.error); const b = CraftForma.bytes(r, fmt); download(new Blob([b], { type: 'application/octet-stream' }), (m.name || 'model').replace(/[\\/:*?"<>|+]+/g, ' ').replace(/\s+/g, ' ').trim() + '.' + fmt); toast(`Saved ${fmt.toUpperCase()} (${Math.round(b.length / 1024).toLocaleString()} KB).`); }
+    catch (e) { info('Could not save', esc(e.message || e)); }
+    finally { CraftForma.free(r); }
+  }
   async function importModel(file) {
     const name = file.length != null ? [...file].map((f) => f.name).join(', ') : file.name;
     try { const m = await E.importFile(file); standOnGround(m, 3); m.mat = E.defaultMat('#bfc5cc', 'plastic'); addObject(m); toast(`${m.name} is in the scene` + (m.model.mtl ? ` with ${Object.keys(m.model.textures || {}).length} picture(s).` : '.')); }
@@ -419,7 +435,10 @@
       ] });
     } else if (m.kind === 'model') {
       sections.push({ title: '3D model', items: [
-        { t: 'note', html: `From a ${m.model.format.toUpperCase()} file, kept inside this scene.` },
+        { t: 'note', html: m.model.forma ? `Made by code (Forma)${m.model.unit && m.model.unit !== 'm' ? `, in ${esc(m.model.unit)}` : ''}: solid, ready to print.` : `From a ${m.model.format.toUpperCase()} file, kept inside this scene.` },
+        m.model.forma ? { t: 'btns', buttons: [{ label: 'Change code…', on: () => editFormaCode(m) }] } : null,
+        m.model.forma ? { t: 'btns', buttons: ['stl', '3mf', 'step'].map((f) => ({ label: f.toUpperCase(), on: () => saveFormaAs(m, f) })) } : null,
+        m.model.forma ? { t: 'note', html: 'STL, 3MF and STEP above are made by the Forma engine straight from the code: exact, solid, in its own units (not the size it is in this scene).' } : null,
         { t: 'range', label: 'Fit into', value: m.model.fit || 3, min: 0.2, max: 20, step: 0.1, on: (v) => { m.model.fit = v; changed(m.id); } },
         m.model.format === 'glb' || m.model.format === 'gltf' || m.model.mtl || (m.model.format === 'ply' && m.model.colours) ? { t: 'check', label: "Use the model's own colours" + (m.model.mtl ? ' and pictures' : ''), value: m.model.keepOwn !== false, on: (v) => { m.model.keepOwn = v; changed(m.id); showProps(); } } : null,
         m.model.format === 'ply' && m.model.points ? { t: 'range', label: 'Point size', value: m.model.pointSize || 1, min: 0.2, max: 5, step: 0.1, on: (v) => { m.model.pointSize = v; changed(m.id); } } : null,
