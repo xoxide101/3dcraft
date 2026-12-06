@@ -178,3 +178,4 @@ Insert › Barcode to 3D (ribbon) and Insert › Barcode or QR code to 3D… ope
 - Insert › Model by code (ribbon and menu): the shared Forma engine (js/craft-forma.js, master in pluginscraft/include) builds a solid, watertight model from a few lines of Forma-Pipe; it comes in as a GLB with its own colours, and keeps its code in m.model.forma (for an "edit the code again" later).
 - The engine (craft-forma-engine.js + craft-forma-wasm.js, about 2 MB) loads only when the window is first opened.
 - Change code… on a model made by code (rebuilt in place) and STL / 3MF / STEP made by Forma straight from its code (exact, solid, in its own units).
+- font_text("TEXT", font="Anton", height=, depth=) in the code: letters from the 3D fonts list (fonts/fonts3d.js), merged in 2D by js/craft-polyclip.js (loaded on first use). Details in formacraft/NOTES.md.
